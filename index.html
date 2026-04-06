@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Moose W&B">
+<meta name="theme-color" content="#0d1117">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Moose W&B</title>
+<style>
+:root{--bg:#0d1117;--surface:#161b22;--surface2:#1f2937;--border:rgba(255,255,255,0.08);--text:#f0f6fc;--muted:#8b949e;--dim:#4a5568;--accent:#e8a045;--ok:#3fb950;--warn:#d29922;--danger:#f85149;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:-apple-system,'Helvetica Neue',sans-serif;background:var(--bg);color:var(--text);overscroll-behavior:none;}
+.hdr{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 16px;position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center;}
+.htitle{font-weight:800;font-size:18px;letter-spacing:-0.3px;}
+.hsub{font-size:10px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.07em;}
+.hdate{font-size:10px;color:var(--dim);}
+.tabs{display:flex;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:56px;z-index:99;}
+.tab{flex:1;padding:11px 4px;font-size:11px;text-align:center;color:var(--muted);border-bottom:2px solid transparent;text-transform:uppercase;letter-spacing:.06em;font-weight:600;cursor:pointer;}
+.tab.on{color:var(--accent);border-bottom-color:var(--accent);}
+.sb{margin:12px 16px;padding:11px 14px;border-radius:10px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500;border:1px solid transparent;}
+.sb.ok{background:rgba(63,185,80,.12);color:var(--ok);border-color:rgba(63,185,80,.25);}
+.sb.warn{background:rgba(210,153,34,.12);color:var(--warn);border-color:rgba(210,153,34,.25);}
+.sb.danger{background:rgba(248,81,73,.12);color:var(--danger);border-color:rgba(248,81,73,.25);}
+.sdot{width:8px;height:8px;border-radius:50%;flex-shrink:0;background:currentColor;}
+.mrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0 16px;margin-bottom:14px;}
+.mc{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px 8px 7px;}
+.mlbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px;}
+.mval{font-weight:700;font-size:16px;line-height:1;}
+.munt{font-size:9px;color:var(--muted);margin-top:2px;}
+.pg{display:none;padding-bottom:40px;}
+.pg.on{display:block;}
+.sec{padding:0 16px;margin:12px 0;}
+.sh{font-size:10px;color:var(--accent);text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px;font-weight:600;display:flex;align-items:center;gap:8px;}
+.sh::after{content:'';flex:1;height:1px;background:var(--border);}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.sf{padding:13px 14px 15px;}
+.sf+.sf{border-top:1px solid var(--border);}
+.sfh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:1px;}
+.sfn{font-size:13px;}
+.sfv{font-size:15px;font-weight:700;color:var(--accent);font-family:'SF Mono','Menlo',monospace;}
+.sfa{font-size:10px;color:var(--dim);margin-bottom:11px;}
+.sft{display:flex;align-items:center;gap:10px;}
+.sft input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:6px;border-radius:3px;background:var(--surface2);outline:none;cursor:pointer;}
+.sft input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--accent);border:3px solid var(--bg);cursor:pointer;}
+.smn,.smx{font-size:10px;color:var(--dim);white-space:nowrap;min-width:22px;}
+.smx{text-align:right;}
+canvas{display:block;}
+.wsc{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px 14px;}
+.wr{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px solid var(--border);gap:8px;}
+.wr:last-child{border-bottom:none;}
+.wr span:first-child{color:var(--muted);}
+.wr span:last-child{color:var(--text);font-weight:500;text-align:right;}
+.wr.hl span:last-child{color:var(--accent);}
+.mr2{display:flex;justify-content:space-between;padding:8px 14px;border-bottom:1px solid var(--border);font-size:12px;gap:8px;}
+.mr2:last-child{border-bottom:none;background:rgba(232,160,69,.07);font-weight:600;font-size:13px;}
+.ml{color:var(--muted);flex-shrink:0;}
+.mv{color:var(--text);font-family:'SF Mono','Menlo',monospace;text-align:right;}
+.note{font-size:10px;color:var(--dim);font-style:italic;margin-top:8px;line-height:1.5;}
+.footer{padding:18px 16px;text-align:center;font-size:10px;color:var(--dim);line-height:1.6;border-top:1px solid var(--border);margin-top:8px;}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div><div class="htitle">MOOSE W&amp;B</div><div class="hsub">Murphy Moose · M14P · Amphibious</div></div>
+  <div class="hdate" id="hdate"></div>
+</div>
+
+<div class="tabs">
+  <div class="tab on" id="tb-loading" onclick="showTab('loading')">Loading</div>
+  <div class="tab" id="tb-envelope" onclick="showTab('envelope')">Envelope</div>
+  <div class="tab" id="tb-moments" onclick="showTab('moments')">Moments</div>
+  <div class="tab" id="tb-aircraft" onclick="showTab('aircraft')">Aircraft</div>
+</div>
+
+<div class="sb ok" id="sb"><div class="sdot"></div><span id="st">—</span></div>
+
+<div class="mrow">
+  <div class="mc"><div class="mlbl">Gross wt</div><div class="mval" id="mgw">—</div><div class="munt">lb</div></div>
+  <div class="mc"><div class="mlbl">CG pos</div><div class="mval" id="mcg">—</div><div class="munt">in AOD</div></div>
+  <div class="mc"><div class="mlbl">Remaining</div><div class="mval" id="mrem">—</div><div class="munt">lb</div></div>
+  <div class="mc"><div class="mlbl">CG margin</div><div class="mval" id="mcgm">—</div><div class="munt">in</div></div>
+</div>
+
+<!-- LOADING -->
+<div class="pg on" id="pg-loading">
+  <div class="sec">
+    <div class="sh">Fuel</div>
+    <div class="card">
+      <div class="sf">
+        <div class="sfh"><span class="sfn">Fuel</span><span class="sfv" id="dv-fuel">240 lb / 40 gal</span></div>
+        <div class="sfa">Arm: 29.0" AOD · 80 gal max · 6 lb/gal</div>
+        <div class="sft"><span class="smn">0</span><input type="range" id="sl-fuel" min="0" max="80" step="1" value="40" oninput="onSlider('fuel',this.value)"><span class="smx">80 gal</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="sh">Occupants</div>
+    <div class="card">
+      <div class="sf">
+        <div class="sfh"><span class="sfn">Pilot / front seat</span><span class="sfv" id="dv-front">200 lb</span></div>
+        <div class="sfa">Arm: 15.0" AOD</div>
+        <div class="sft"><span class="smn">200</span><input type="range" id="sl-front" min="200" max="500" step="1" value="200" oninput="onSlider('front',this.value)"><span class="smx">500 lb</span></div>
+      </div>
+      <div class="sf">
+        <div class="sfh"><span class="sfn">Rear seat(s)</span><span class="sfv" id="dv-rear">0 lb</span></div>
+        <div class="sfa">Arm: 51.0" AOD</div>
+        <div class="sft"><span class="smn">0</span><input type="range" id="sl-rear" min="0" max="400" step="1" value="0" oninput="onSlider('rear',this.value)"><span class="smx">400 lb</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="sh">Cargo</div>
+    <div class="card">
+      <div class="sf">
+        <div class="sfh"><span class="sfn">Baggage</span><span class="sfv" id="dv-bag">0 lb</span></div>
+        <div class="sfa">Arm: 70.0" AOD</div>
+        <div class="sft"><span class="smn">0</span><input type="range" id="sl-bag" min="0" max="300" step="1" value="0" oninput="onSlider('bag',this.value)"><span class="smx">300 lb</span></div>
+      </div>
+      <div class="sf">
+        <div class="sfh"><span class="sfn">Float storage</span><span class="sfv" id="dv-float">0 lb</span></div>
+        <div class="sfa">Arm: -5.7" fwd of datum · Wipline 3450</div>
+        <div class="sft"><span class="smn">0</span><input type="range" id="sl-float" min="0" max="100" step="1" value="0" oninput="onSlider('float',this.value)"><span class="smx">100 lb</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ENVELOPE -->
+<div class="pg" id="pg-envelope">
+  <div class="sec">
+    <div class="sh">CG envelope</div>
+    <div class="card" style="padding:12px;"><canvas id="cgc"></canvas></div>
+    <p class="note">Fwd 10.8" · Aft 20.4" AOD · MGWT 4,000 lb · Datum = conventional main gear axle</p>
+  </div>
+</div>
+
+<!-- MOMENTS -->
+<div class="pg" id="pg-moments">
+  <div class="sec">
+    <div class="sh">Moment breakdown</div>
+    <div class="card" id="mtbl"></div>
+  </div>
+</div>
+
+<!-- AIRCRAFT -->
+<div class="pg" id="pg-aircraft">
+  <div class="sec">
+    <div class="sh">Weigh sheet — April 4, 2026</div>
+    <div class="wsc">
+      <div class="wr"><span>Front wheels (-100.5" fwd of datum)</span><span>547 lb</span></div>
+      <div class="wr"><span>Main gear on floats (+40.3" aft of datum)</span><span>2,038 lb</span></div>
+      <div class="wr hl"><span>Empty weight</span><span>2,585 lb</span></div>
+      <div class="wr hl"><span>Empty CG</span><span>10.50" AOD</span></div>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="sh">Configuration</div>
+    <div class="wsc">
+      <div class="wr"><span>Aircraft</span><span>Murphy Moose</span></div>
+      <div class="wr"><span>Engine</span><span>M14P 9-cyl radial · 360 hp</span></div>
+      <div class="wr"><span>Floats</span><span>Wipline 3450 amphibious</span></div>
+      <div class="wr"><span>Datum</span><span>Conventional main gear axle</span></div>
+      <div class="wr"><span>MGWT</span><span>4,000 lb (amended)</span></div>
+      <div class="wr"><span>Useful load</span><span>1,415 lb</span></div>
+      <div class="wr"><span>Fuel capacity</span><span>80 US gal · 480 lb</span></div>
+      <div class="wr"><span>CG fwd limit</span><span>10.8" AOD</span></div>
+      <div class="wr"><span>CG aft limit</span><span>20.4" AOD</span></div>
+      <div class="wr"><span>Empty CG margin fwd</span><span>0.30" — monitor closely</span></div>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="sh">Station arms (AFM)</div>
+    <div class="wsc">
+      <div class="wr"><span>Front seat(s)</span><span>15.0" AOD</span></div>
+      <div class="wr"><span>Rear seat(s)</span><span>51.0" AOD</span></div>
+      <div class="wr"><span>Baggage</span><span>70.0" AOD</span></div>
+      <div class="wr"><span>Fuel</span><span>29.0" AOD</span></div>
+      <div class="wr"><span>Float storage (Wipline 3450)</span><span>-5.7" (fwd of datum)</span></div>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="sh">Airspeeds</div>
+    <div class="wsc">
+      <div class="wr"><span>Vne — never exceed</span><span>189 mph</span></div>
+      <div class="wr"><span>Vno — max structural cruise</span><span>160 mph</span></div>
+      <div class="wr"><span>Va — manoeuvring</span><span>130 mph</span></div>
+      <div class="wr"><span>Vfe — max flap extension</span><span>86 mph</span></div>
+      <div class="wr"><span>Vx — best angle climb</span><span>65-70 mph</span></div>
+      <div class="wr"><span>Vy — best rate climb</span><span>80-95 mph</span></div>
+      <div class="wr"><span>Engine failure / max glide</span><span>75 mph</span></div>
+    </div>
+  </div>
+  <div class="footer">Murphy Moose SR3500-M14 · Absolute Contracting<br>For reference only — verify against current flight manual.<br>Weighed April 4, 2026 · MGWT amended for amphibious float configuration.</div>
+</div>
+
+<script>
+var MGWT=4000,FWD=10.8,AFT=20.4,EW=2585,EA=10.50,EM=EW*EA;
+var lastGW=EW,lastCG=EA,curTab='loading';
+var state={fuel:40,front:200,rear:0,bag:0,float:0};
+
+function onSlider(key,val){
+  val=parseInt(val,10);
+  state[key]=val;
+  document.getElementById('dv-'+key).textContent=key==='fuel'?(val*6)+' lb / '+val+' gal':val+' lb';
+  calc();
+}
+
+function showTab(name){
+  document.getElementById('pg-'+curTab).className='pg';
+  document.getElementById('tb-'+curTab).className='tab';
+  curTab=name;
+  document.getElementById('pg-'+name).className='pg on';
+  document.getElementById('tb-'+name).className='tab on';
+  if(name==='envelope') drawChart(lastGW,lastCG);
+}
+
+function calc(){
+  var fuel=state.fuel*6;
+  var items=[
+    {w:state.front,a:15,lbl:'Front seat(s)'},
+    {w:state.rear,a:51,lbl:'Rear seat(s)'},
+    {w:state.bag,a:70,lbl:'Baggage'},
+    {w:state.float,a:-5.7,lbl:'Float storage'},
+    {w:fuel,a:29,lbl:'Fuel'}
+  ];
+  var W=EW,M=EM;
+  var html='<div class="mr2"><span class="ml">Empty weight</span><span class="mv">'+EW+' x '+EA.toFixed(2)+'" = '+Math.round(EM)+'</span></div>';
+  for(var i=0;i<items.length;i++){
+    var r=items[i];
+    if(!r.w) continue;
+    var m=r.w*r.a;
+    W+=r.w;M+=m;
+    html+='<div class="mr2"><span class="ml">'+r.lbl+'</span><span class="mv">'+r.w+' x '+r.a.toFixed(1)+'" = '+Math.round(m)+'</span></div>';
+  }
+  var cg=M/W,rem=MGWT-W,cgM=Math.min(cg-FWD,AFT-cg);
+  lastGW=W;lastCG=cg;
+  document.getElementById('mgw').textContent=Math.round(W);
+  document.getElementById('mcg').textContent=cg.toFixed(2);
+  document.getElementById('mrem').textContent=Math.round(rem);
+  document.getElementById('mcgm').textContent=cgM.toFixed(2);
+  html+='<div class="mr2"><span class="ml">TOTAL</span><span class="mv">'+Math.round(W)+' lb @ '+cg.toFixed(2)+'"</span></div>';
+  document.getElementById('mtbl').innerHTML=html;
+  var msgs=[];
+  if(W>MGWT) msgs.push('Over gross by '+Math.round(W-MGWT)+' lb');
+  if(cg<FWD) msgs.push('CG '+(FWD-cg).toFixed(2)+'" fwd of limit');
+  if(cg>AFT) msgs.push('CG '+(cg-AFT).toFixed(2)+'" aft of limit');
+  var cls=msgs.length?'danger':(cgM<1.5||rem<200)?'warn':'ok';
+  document.getElementById('sb').className='sb '+cls;
+  document.getElementById('st').textContent=msgs.length?msgs.join(' · '):(cgM<1.5||rem<200)?'Within limits — margin tight ('+cgM.toFixed(2)+'" CG, '+Math.round(rem)+' lb remaining)':'Within limits — '+cgM.toFixed(2)+'" to nearest CG boundary';
+  if(curTab==='envelope') drawChart(W,cg);
+}
+
+function drawChart(gw,cg){
+  var cv=document.getElementById('cgc');
+  var dpr=window.devicePixelRatio||1;
+  var W=cv.parentElement.clientWidth-24,H=280;
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
+  var ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
+  var P={t:22,r:16,b:38,l:48},pw=W-P.l-P.r,ph=H-P.t-P.b;
+  var xMn=6,xMx=24,yMn=1800,yMx=4300;
+  function tx(x){return P.l+(x-xMn)/(xMx-xMn)*pw;}
+  function ty(y){return P.t+(1-(y-yMn)/(yMx-yMn))*ph;}
+  ctx.fillStyle='#161b22';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(255,255,255,0.05)';ctx.lineWidth=1;
+  [6,8,10,12,14,16,18,20,22,24].forEach(function(x){ctx.beginPath();ctx.moveTo(tx(x),P.t);ctx.lineTo(tx(x),P.t+ph);ctx.stroke();});
+  [2000,2500,3000,3500,4000].forEach(function(y){ctx.beginPath();ctx.moveTo(P.l,ty(y));ctx.lineTo(P.l+pw,ty(y));ctx.stroke();});
+  ctx.beginPath();ctx.moveTo(tx(FWD),ty(yMn));ctx.lineTo(tx(FWD),ty(MGWT));ctx.lineTo(tx(AFT),ty(MGWT));ctx.lineTo(tx(AFT),ty(yMn));ctx.closePath();
+  ctx.fillStyle='rgba(232,160,69,0.10)';ctx.fill();ctx.strokeStyle='rgba(232,160,69,0.5)';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(248,81,73,0.35)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(P.l,ty(MGWT));ctx.lineTo(P.l+pw,ty(MGWT));ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle='rgba(255,255,255,0.12)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(P.l,P.t);ctx.lineTo(P.l,P.t+ph);ctx.lineTo(P.l+pw,P.t+ph);ctx.stroke();
+  ctx.fillStyle='#4a5568';ctx.font='10px -apple-system,Helvetica';ctx.textAlign='center';
+  [6,8,10,12,14,16,18,20,22,24].forEach(function(x){ctx.fillText(x+'"',tx(x),P.t+ph+14);});
+  ctx.textAlign='right';
+  [2000,2500,3000,3500,4000].forEach(function(y){ctx.fillText(y,P.l-5,ty(y)+4);});
+  ctx.fillStyle='rgba(232,160,69,0.8)';ctx.textAlign='center';
+  ctx.fillText('FWD',tx(FWD),P.t-6);ctx.fillText('AFT',tx(AFT),P.t-6);
+  ctx.fillStyle='#8b949e';ctx.textAlign='center';
+  ctx.fillText('CG arm (inches AOD)',P.l+pw/2,H-2);
+  ctx.save();ctx.translate(11,P.t+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText('Gross weight (lb)',0,0);ctx.restore();
+  var px=tx(cg),py=ty(gw),bad=gw>MGWT||cg<FWD||cg>AFT,pc=bad?'#f85149':'#3fb950';
+  ctx.strokeStyle=bad?'rgba(248,81,73,0.2)':'rgba(63,185,80,0.2)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(px,P.t);ctx.lineTo(px,P.t+ph);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(P.l,py);ctx.lineTo(P.l+pw,py);ctx.stroke();
+  ctx.beginPath();ctx.arc(px,py,8,0,Math.PI*2);ctx.fillStyle=pc;ctx.fill();
+  ctx.strokeStyle='#0d1117';ctx.lineWidth=2.5;ctx.stroke();
+  ctx.fillStyle='#f0f6fc';ctx.font='bold 11px -apple-system,Helvetica';
+  var la=px>tx(15)?'right':'left',lx=px>tx(15)?px-13:px+13;
+  ctx.textAlign=la;ctx.fillText(Math.round(gw)+' lb',lx,py-10);ctx.fillText(cg.toFixed(2)+'"',lx,py+20);
+}
+
+document.getElementById('hdate').textContent=new Date().toLocaleDateString('en-CA',{year:'numeric',month:'short',day:'numeric'});
+calc();
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js');
+}
+</script>
+</body>
+</html>
